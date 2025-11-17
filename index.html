@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Edu-Fun — 100+ Soal</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #0f1724 0%, #1e293b 100%);
+  color: #e6eef8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+h1, h2 {
+  margin: 5px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 10px rgba(79, 70, 229, 0.3);
+}
+
+.btn {
+  padding: 12px 24px;
+  margin: 8px;
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn:hover {
+  background: #4338ca;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+}
+
+.card {
+  background: rgba(11, 18, 32, 0.8);
+  padding: 24px;
+  border-radius: 12px;
+  margin: 16px;
+  width: 420px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+select {
+  padding: 10px;
+  margin: 8px 0;
+  background: #071627;
+  color: #e6eef8;
+  border: 1px solid #4f46e5;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.opt {
+  padding: 12px;
+  background: #071627;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: slideIn 0.5s forwards;
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+.opt:hover {
+  background: #0d1e3a;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.opt.correct {
+  background: #10b981;
+  color: white;
+}
+
+.opt.wrong {
+  background: #ef4444;
+  color: white;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+#timer {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: #f59e0b;
+}
+
+#qText {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+#explain {
+  margin-top: 16px;
+  font-size: 14px;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #1e293b;
+  border-radius: 4px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+.progress {
+  height: 100%;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.score-display {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 10px 0;
+  color: #10b981;
+}
+
+.game-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.mode-info {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-top: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>Edu-Fun 100+ Soal</h1>
+
+<div id="intro" class="card">
+  <h2>Selamat datang!</h2>
+  <label>Pilih Mode:</label><br>
+  <select id="modeSelect">
+    <option value="general">Umum</option>
+    <option value="math">Matematika</option>
+    <option value="survival">Survival</option>
+    <option value="world">Negara Dunia</option>
+  </select><br>
+  <label>Pilih Kesulitan:</label><br>
+  <select id="levelSelect">
+    <option value="easy">Mudah</option>
+    <option value="medium">Sedang</option>
+    <option value="hard">Sulit</option>
+  </select><br>
+  <div class="mode-info" id="modeInfo">Mudah: 10 soal, 60 detik</div>
+  <button class="btn" onclick="startGame()">Mulai Game</button>
+</div>
+
+<div id="gameArea" class="card hidden">
+  <div id="timer"></div>
+  <div class="game-stats">
+    <span id="scoreDisplay">Skor: 0</span>
+    <span id="questionCount">Soal: 1/10</span>
+  </div>
+  <div class="progress-bar">
+    <div id="progress" class="progress"></div>
+  </div>
+  <div id="qText"></div>
+  <div class="options" id="opts"></div>
+  <div id="explain"></div>
+  <button class="btn" onclick="endGame()">Stop</button>
+</div>
+
+<div id="gameOver" class="card hidden">
+  <h2>Game Over!</h2>
+  <div class="score-display" id="scoreFinal"></div>
+  <button class="btn" onclick="restartGame()">Main Lagi</button>
+</div>
+
+<script>
+// ==== BANK SOAL 100+ ====
+const questionBank = {
+  general: {
+    easy: [
+      {q: 'Ibukota Indonesia?', opts: ['Jakarta', 'Bandung', 'Surabaya', 'Medan'], a: 'Jakarta', ex: 'Ibukota Indonesia adalah Jakarta'},
+      {q: 'Presiden pertama Indonesia?', opts: ['Soekarno', 'Soeharto', 'Habibie', 'Jokowi'], a: 'Soekarno', ex: 'Presiden pertama adalah Soekarno'},
+      {q: 'Hari kemerdekaan Indonesia?', opts: ['17 Agustus', '1 Januari', '25 Desember', '10 November'], a: '17 Agustus', ex: 'Hari kemerdekaan Indonesia 17 Agustus'},
+      {q: 'Bendera merah putih bagian atas?', opts: ['Merah', 'Putih', 'Biru', 'Kuning'], a: 'Merah', ex: 'Merah di atas, putih di bawah'},
+      {q: 'Bahasa resmi Indonesia?', opts: ['Indonesia', 'Inggris', 'Belanda', 'Jawa'], a: 'Indonesia', ex: 'Bahasa resmi adalah Indonesia'},
+      {q: 'Warna bendera Indonesia?', opts: ['Merah-Putih', 'Putih-Merah', 'Merah-Hijau', 'Kuning-Hijau'], a: 'Merah-Putih', ex: 'Bendera Indonesia berwarna merah dan putih'},
+      {q: 'Lambang negara Indonesia?', opts: ['Garuda Pancasila', 'Burung Hantu', 'Harimau', 'Elang'], a: 'Garuda Pancasila', ex: 'Lambang negara Indonesia adalah Garuda Pancasila'},
+      {q: 'Pulau terbesar di Indonesia?', opts: ['Jawa', 'Sumatera', 'Kalimantan', 'Papua'], a: 'Papua', ex: 'Pulau terbesar di Indonesia adalah Papua'},
+      {q: 'Mata uang Indonesia?', opts: ['Rupiah', 'Dollar', 'Ringgit', 'Baht'], a: 'Rupiah', ex: 'Mata uang Indonesia adalah Rupiah'},
+      {q: 'Ibu kota provinsi Jawa Barat?', opts: ['Bandung', 'Jakarta', 'Semarang', 'Surabaya'], a: 'Bandung', ex: 'Ibu kota Jawa Barat adalah Bandung'},
+      // Tambahan soal mudah
+      {q: 'Binatang yang bisa terbang?', opts: ['Ayam', 'Bebek', 'Elang', 'Penguin'], a: 'Elang', ex: 'Elang adalah binatang yang bisa terbang'},
+      {q: 'Warna daun biasanya?', opts: ['Merah', 'Biru', 'Hijau', 'Kuning'], a: 'Hijau', ex: 'Daun biasanya berwarna hijau'},
+      {q: 'Buah yang berwarna merah?', opts: ['Pisang', 'Apel', 'Jeruk', 'Anggur'], a: 'Apel', ex: 'Apel ada yang berwarna merah'},
+      {q: 'Alat untuk menulis?', opts: ['Penghapus', 'Pensil', 'Penggaris', 'Buku'], a: 'Pensil', ex: 'Pensil adalah alat untuk menulis'},
+      {q: 'Hewan yang mengeluarkan susu?', opts: ['Sapi', 'Ayam', 'Kucing', 'Anjing'], a: 'Sapi', ex: 'Sapi adalah hewan yang mengeluarkan susu'},
+      {q: 'Planet tempat kita tinggal?', opts: ['Mars', 'Bumi', 'Jupiter', 'Venus'], a: 'Bumi', ex: 'Kita tinggal di planet Bumi'},
+      {q: 'Ibukota Jepang?', opts: ['Seoul', 'Beijing', 'Tokyo', 'Bangkok'], a: 'Tokyo', ex: 'Ibukota Jepang adalah Tokyo'},
+      {q: 'Alat transportasi di air?', opts: ['Mobil', 'Pesawat', 'Kapal', 'Kereta'], a: 'Kapal', ex: 'Kapal adalah alat transportasi di air'},
+      {q: 'Buah yang kulitnya berduri?', opts: ['Mangga', 'Durian', 'Jeruk', 'Pisang'], a: 'Durian', ex: 'Durian memiliki kulit berduri'},
+      {q: 'Hewan yang memiliki belalai?', opts: ['Gajah', 'Jerapah', 'Singa', 'Zebra'], a: 'Gajah', ex: 'Gajah memiliki belalai'}
+    ],
+    medium: [
+      {q: 'Planet terbesar?', opts: ['Mars', 'Bumi', 'Jupiter', 'Saturnus'], a: 'Jupiter', ex: 'Planet terbesar adalah Jupiter'},
+      {q: 'Gunung tertinggi di Indonesia?', opts: ['Kerinci', 'Semeru', 'Rinjani', 'Puncak Jaya'], a: 'Puncak Jaya', ex: 'Gunung tertinggi di Indonesia adalah Puncak Jaya'},
+      {q: 'Presiden Indonesia kedua?', opts: ['Sukarno', 'Suharto', 'Habibie', 'Jokowi'], a: 'Suharto', ex: 'Presiden kedua Indonesia adalah Suharto'},
+      {q: 'Benua terbesar di dunia?', opts: ['Asia', 'Afrika', 'Amerika', 'Eropa'], a: 'Asia', ex: 'Benua terbesar di dunia adalah Asia'},
+      {q: 'Samudra terluas di dunia?', opts: ['Pasifik', 'Atlantik', 'Hindia', 'Arktik'], a: 'Pasifik', ex: 'Samudra terluas adalah Pasifik'},
+      {q: 'Negara tetangga di utara Indonesia?', opts: ['Malaysia', 'Australia', 'Filipina', 'Thailand'], a: 'Malaysia', ex: 'Malaysia adalah negara tetangga di utara Indonesia'},
+      {q: 'Ibu kota Australia?', opts: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], a: 'Canberra', ex: 'Ibu kota Australia adalah Canberra'},
+      {q: 'Penemu lampu pijar?', opts: ['Thomas Edison', 'Albert Einstein', 'Nikola Tesla', 'Alexander Graham Bell'], a: 'Thomas Edison', ex: 'Thomas Edison menemukan lampu pijar'},
+      {q: 'Planet terdekat dengan matahari?', opts: ['Venus', 'Mars', 'Merkurius', 'Bumi'], a: 'Merkurius', ex: 'Planet terdekat dengan matahari adalah Merkurius'},
+      {q: 'Satelit alami Bumi?', opts: ['Bulan', 'Mars', 'Venus', 'Matahari'], a: 'Bulan', ex: 'Satelit alami Bumi adalah Bulan'},
+      // Tambahan soal medium
+      {q: 'Penemu telepon?', opts: ['Alexander Graham Bell', 'Thomas Edison', 'Nikola Tesla', 'Guglielmo Marconi'], a: 'Alexander Graham Bell', ex: 'Alexander Graham Bell menemukan telepon'},
+      {q: 'Ibukota Prancis?', opts: ['London', 'Berlin', 'Paris', 'Roma'], a: 'Paris', ex: 'Ibukota Prancis adalah Paris'},
+      {q: 'Hewan tercepat di darat?', opts: ['Singa', 'Cheetah', 'Rusa', 'Kuda'], a: 'Cheetah', ex: 'Cheetah adalah hewan tercepat di darat'},
+      {q: 'Warna langit cerah?', opts: ['Merah', 'Biru', 'Hijau', 'Kuning'], a: 'Biru', ex: 'Langit cerah berwarna biru'},
+      {q: 'Planet dengan cincin?', opts: ['Jupiter', 'Saturnus', 'Uranus', 'Neptunus'], a: 'Saturnus', ex: 'Saturnus memiliki cincin yang indah'},
+      {q: 'Ibukota Jerman?', opts: ['Munich', 'Hamburg', 'Berlin', 'Frankfurt'], a: 'Berlin', ex: 'Ibukota Jerman adalah Berlin'},
+      {q: 'Penemu gravitasi?', opts: ['Albert Einstein', 'Isaac Newton', 'Galileo Galilei', 'Stephen Hawking'], a: 'Isaac Newton', ex: 'Isaac Newton menemukan teori gravitasi'},
+      {q: 'Benua terkecil?', opts: ['Australia', 'Eropa', 'Antartika', 'Afrika'], a: 'Australia', ex: 'Australia adalah benua terkecil'},
+      {q: 'Ibukota Italia?', opts: ['Milan', 'Venice', 'Rome', 'Naples'], a: 'Rome', ex: 'Ibukota Italia adalah Rome'},
+      {q: 'Hewan terbesar di dunia?', opts: ['Gajah', 'Paus Biru', 'Jerapah', 'Badak'], a: 'Paus Biru', ex: 'Paus Biru adalah hewan terbesar di dunia'},
+      {q: 'Ibukota Kanada?', opts: ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], a: 'Ottawa', ex: 'Ibukota Kanada adalah Ottawa'},
+      {q: 'Penemu pesawat?', opts: ['Wright Brothers', 'Thomas Edison', 'Alexander Graham Bell', 'Nikola Tesla'], a: 'Wright Brothers', ex: 'Wright Brothers menemukan pesawat'},
+      {q: 'Ibukota Brasil?', opts: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'], a: 'Brasília', ex: 'Ibukota Brasil adalah Brasília'},
+      {q: 'Planet merah?', opts: ['Venus', 'Mars', 'Jupiter', 'Saturnus'], a: 'Mars', ex: 'Mars disebut planet merah'},
+      {q: 'Ibukota Rusia?', opts: ['St. Petersburg', 'Moscow', 'Kazan', 'Novosibirsk'], a: 'Moscow', ex: 'Ibukota Rusia adalah Moscow'}
+    ],
+    hard: [
+      {q: 'Tahun Proklamasi Indonesia?', opts: [1944, 1945, 1946, 1947], a: 1945, ex: 'Proklamasi Indonesia terjadi tahun 1945'},
+      {q: 'Negara terkecil di dunia?', opts: ['Vatikan', 'Monaco', 'Malta', 'San Marino'], a: 'Vatikan', ex: 'Negara terkecil di dunia adalah Vatikan'},
+      {q: 'Gunung tertinggi dunia?', opts: ['Everest', 'K2', 'Kilimanjaro', 'Elbrus'], a: 'Everest', ex: 'Gunung Everest tertinggi di dunia'},
+      {q: 'Penulis novel "Laskar Pelangi"?', opts: ['Andrea Hirata', 'Tere Liye', 'Dee Lestari', 'Pramoedya Ananta Toer'], a: 'Andrea Hirata', ex: 'Andrea Hirata menulis "Laskar Pelangi"'},
+      {q: 'Tahun berdirinya ASEAN?', opts: [1965, 1967, 1970, 1975], a: 1967, ex: 'ASEAN didirikan tahun 1967'},
+      {q: 'Ibu kota Brasil?', opts: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'], a: 'Brasília', ex: 'Ibu kota Brasil adalah Brasília'},
+      {q: 'Penemu telepon?', opts: ['Alexander Graham Bell', 'Thomas Edison', 'Nikola Tesla', 'Guglielmo Marconi'], a: 'Alexander Graham Bell', ex: 'Alexander Graham Bell menemukan telepon'},
+      {q: 'Planet dengan cincin paling mencolok?', opts: ['Jupiter', 'Saturnus', 'Uranus', 'Neptunus'], a: 'Saturnus', ex: 'Saturnus memiliki cincin paling mencolok'},
+      {q: 'Penemu teori relativitas?', opts: ['Isaac Newton', 'Albert Einstein', 'Stephen Hawking', 'Galileo Galilei'], a: 'Albert Einstein', ex: 'Albert Einstein menemukan teori relativitas'},
+      {q: 'Tahun manusia pertama mendarat di bulan?', opts: [1967, 1969, 1971, 1973], a: 1969, ex: 'Manusia pertama mendarat di bulan tahun 1969'},
+      // Tambahan soal hard
+      {q: 'Penemu radio?', opts: ['Guglielmo Marconi', 'Thomas Edison', 'Nikola Tesla', 'Alexander Graham Bell'], a: 'Guglielmo Marconi', ex: 'Guglielmo Marconi menemukan radio'},
+      {q: 'Ibukota Afrika Selatan?', opts: ['Cape Town', 'Pretoria', 'Johannesburg', 'Durban'], a: 'Pretoria', ex: 'Ibukota Afrika Selatan adalah Pretoria'},
+      {q: 'Penemu komputer modern?', opts: ['Alan Turing', 'Bill Gates', 'Steve Jobs', 'Charles Babbage'], a: 'Charles Babbage', ex: 'Charles Babbage disebut bapak komputer'},
+      {q: 'Ibukota Turki?', opts: ['Istanbul', 'Ankara', 'Izmir', 'Antalya'], a: 'Ankara', ex: 'Ibukota Turki adalah Ankara'},
+      {q: 'Penemu vaksin?', opts: ['Louis Pasteur', 'Edward Jenner', 'Alexander Fleming', 'Robert Koch'], a: 'Edward Jenner', ex: 'Edward Jenner menemukan vaksin cacar'},
+      {q: 'Ibukota Argentina?', opts: ['Córdoba', 'Rosario', 'Buenos Aires', 'Mendoza'], a: 'Buenos Aires', ex: 'Ibukota Argentina adalah Buenos Aires'},
+      {q: 'Penemu penisilin?', opts: ['Alexander Fleming', 'Louis Pasteur', 'Robert Koch', 'Edward Jenner'], a: 'Alexander Fleming', ex: 'Alexander Fleming menemukan penisilin'},
+      {q: 'Ibukota Mesir?', opts: ['Alexandria', 'Cairo', 'Giza', 'Luxor'], a: 'Cairo', ex: 'Ibukota Mesir adalah Cairo'},
+      {q: 'Penemu listrik?', opts: ['Benjamin Franklin', 'Thomas Edison', 'Nikola Tesla', 'Michael Faraday'], a: 'Benjamin Franklin', ex: 'Benjamin Franklin menemukan listrik'},
+      {q: 'Ibukota India?', opts: ['Mumbai', 'Delhi', 'Kolkata', 'Bangalore'], a: 'Delhi', ex: 'Ibukota India adalah Delhi'},
+      {q: 'Penemu mesin uap?', opts: ['James Watt', 'Thomas Newcomen', 'George Stephenson', 'Richard Trevithick'], a: 'James Watt', ex: 'James Watt menyempurnakan mesin uap'},
+      {q: 'Ibukota China?', opts: ['Shanghai', 'Beijing', 'Guangzhou', 'Shenzhen'], a: 'Beijing', ex: 'Ibukota China adalah Beijing'},
+      {q: 'Penemu teori evolusi?', opts: ['Charles Darwin', 'Alfred Wallace', 'Gregor Mendel', 'Jean-Baptiste Lamarck'], a: 'Charles Darwin', ex: 'Charles Darwin menemukan teori evolusi'},
+      {q: 'Ibukota Korea Selatan?', opts: ['Busan', 'Seoul', 'Incheon', 'Daegu'], a: 'Seoul', ex: 'Ibukota Korea Selatan adalah Seoul'},
+      {q: 'Penemu sinar-X?', opts: ['Wilhelm Röntgen', 'Marie Curie', 'Albert Einstein', 'Niels Bohr'], a: 'Wilhelm Röntgen', ex: 'Wilhelm Röntgen menemukan sinar-X'}
+    ]
+  },
+  math: {
+    easy: [
+      {q: '2 + 3 = ?', opts: [4, 5, 6, 7], a: 5, ex: '2 + 3 = 5'},
+      {q: '5 - 2 = ?', opts: [2, 3, 4, 5], a: 3, ex: '5 - 2 = 3'},
+      {q: '3 x 2 = ?', opts: [5, 6, 7, 8], a: 6, ex: '3 x 2 = 6'},
+      {q: '8 ÷ 4 = ?', opts: [1, 2, 3, 4], a: 2, ex: '8 ÷ 4 = 2'},
+      {q: '7 + 5 = ?', opts: [11, 12, 13, 14], a: 12, ex: '7 + 5 = 12'},
+      {q: '9 - 4 = ?', opts: [4, 5, 6, 7], a: 5, ex: '9 - 4 = 5'},
+      {q: '4 x 3 = ?', opts: [10, 11, 12, 13], a: 12, ex: '4 x 3 = 12'},
+      {q: '15 ÷ 3 = ?', opts: [3, 4, 5, 6], a: 5, ex: '15 ÷ 3 = 5'},
+      {q: '6 + 7 = ?', opts: [12, 13, 14, 15], a: 13, ex: '6 + 7 = 13'},
+      {q: '10 - 6 = ?', opts: [3, 4, 5, 6], a: 4, ex: '10 - 6 = 4'},
+      // Tambahan soal matematika mudah
+      {q: '8 + 9 = ?', opts: [16, 17, 18, 19], a: 17, ex: '8 + 9 = 17'},
+      {q: '12 - 5 = ?', opts: [6, 7, 8, 9], a: 7, ex: '12 - 5 = 7'},
+      {q: '5 x 4 = ?', opts: [18, 19, 20, 21], a: 20, ex: '5 x 4 = 20'},
+      {q: '18 ÷ 6 = ?', opts: [2, 3, 4, 5], a: 3, ex: '18 ÷ 6 = 3'},
+      {q: '11 + 8 = ?', opts: [18, 19, 20, 21], a: 19, ex: '11 + 8 = 19'},
+      {q: '14 - 7 = ?', opts: [6, 7, 8, 9], a: 7, ex: '14 - 7 = 7'},
+      {q: '6 x 3 = ?', opts: [16, 17, 18, 19], a: 18, ex: '6 x 3 = 18'},
+      {q: '21 ÷ 7 = ?', opts: [2, 3, 4, 5], a: 3, ex: '21 ÷ 7 = 3'},
+      {q: '9 + 6 = ?', opts: [14, 15, 16, 17], a: 15, ex: '9 + 6 = 15'},
+      {q: '16 - 8 = ?', opts: [7, 8, 9, 10], a: 8, ex: '16 - 8 = 8'}
+    ],
+    medium: [
+      {q: '(5 + 3) x 2 = ?', opts: [14, 15, 16, 17], a: 16, ex: '(5+3)x2=16'},
+      {q: '20 ÷ (2 + 3) = ?', opts: [3, 4, 5, 6], a: 4, ex: '20 ÷ (2+3)=4'},
+      {q: '7 x 8 ÷ 4 = ?', opts: [12, 13, 14, 15], a: 14, ex: '7x8 ÷4=14'},
+      {q: '12 + 8 x 2 = ?', opts: [28, 32, 36, 40], a: 28, ex: '12 + (8x2) = 12 + 16 = 28'},
+      {q: '25 - 5 x 3 = ?', opts: [10, 15, 20, 60], a: 10, ex: '25 - (5x3) = 25 - 15 = 10'},
+      {q: '18 ÷ 3 + 4 = ?', opts: [8, 9, 10, 11], a: 10, ex: '(18÷3) + 4 = 6 + 4 = 10'},
+      {q: '5² + 3² = ?', opts: [28, 32, 34, 36], a: 34, ex: '5² + 3² = 25 + 9 = 34'},
+      {q: '100 ÷ 10 x 2 = ?', opts: [10, 15, 20, 25], a: 20, ex: '(100÷10) x 2 = 10 x 2 = 20'},
+      {q: '15 + 7 x 2 - 5 = ?', opts: [24, 29, 34, 39], a: 24, ex: '15 + (7x2) - 5 = 15 + 14 - 5 = 24'},
+      {q: '36 ÷ 6 + 3 x 2 = ?', opts: [9, 12, 15, 18], a: 12, ex: '(36÷6) + (3x2) = 6 + 6 = 12'},
+      // Tambahan soal matematika medium
+      {q: '(8 - 3) x 4 = ?', opts: [16, 18, 20, 22], a: 20, ex: '(8-3)x4=5x4=20'},
+      {q: '15 ÷ (1 + 4) = ?', opts: [2, 3, 4, 5], a: 3, ex: '15 ÷ (1+4)=15÷5=3'},
+      {q: '9 x 6 ÷ 3 = ?', opts: [16, 17, 18, 19], a: 18, ex: '9x6÷3=54÷3=18'},
+      {q: '20 + 5 x 3 = ?', opts: [35, 40, 45, 50], a: 35, ex: '20 + (5x3) = 20 + 15 = 35'},
+      {q: '30 - 6 x 2 = ?', opts: [18, 20, 22, 24], a: 18, ex: '30 - (6x2) = 30 - 12 = 18'},
+      {q: '24 ÷ 4 + 5 = ?', opts: [9, 10, 11, 12], a: 11, ex: '(24÷4) + 5 = 6 + 5 = 11'},
+      {q: '4² + 5² = ?', opts: [39, 40, 41, 42], a: 41, ex: '4² + 5² = 16 + 25 = 41'},
+      {q: '50 ÷ 5 x 3 = ?', opts: [25, 28, 30, 32], a: 30, ex: '(50÷5) x 3 = 10 x 3 = 30'},
+      {q: '18 + 4 x 3 - 6 = ?', opts: [22, 24, 26, 28], a: 24, ex: '18 + (4x3) - 6 = 18 + 12 - 6 = 24'},
+      {q: '42 ÷ 7 + 4 x 2 = ?', opts: [12, 14, 16, 18], a: 14, ex: '(42÷7) + (4x2) = 6 + 8 = 14'},
+      {q: '(10 - 2) x 3 = ?', opts: [22, 24, 26, 28], a: 24, ex: '(10-2)x3=8x3=24'},
+      {q: '28 ÷ (3 + 4) = ?', opts: [3, 4, 5, 6], a: 4, ex: '28 ÷ (3+4)=28÷7=4'},
+      {q: '8 x 7 ÷ 4 = ?', opts: [12, 13, 14, 15], a: 14, ex: '8x7÷4=56÷4=14'},
+      {q: '25 + 3 x 4 = ?', opts: [35, 37, 39, 41], a: 37, ex: '25 + (3x4) = 25 + 12 = 37'},
+      {q: '40 - 8 x 2 = ?', opts: [22, 24, 26, 28], a: 24, ex: '40 - (8x2) = 40 - 16 = 24'}
+    ],
+    hard: [
+      {q: '√144 = ?', opts: [10, 11, 12, 13], a: 12, ex: '√144 = 12'},
+      {q: '(12 ÷ 3) x (4 + 1) = ?', opts: [18, 19, 20, 21], a: 20, ex: '(12 ÷3)x(4+1)=20'},
+      {q: '7² - 15 = ?', opts: [33, 34, 35, 36], a: 34, ex: '7²-15=34'},
+      {q: '3³ + 4² = ?', opts: [35, 37, 39, 43], a: 43, ex: '3³ + 4² = 27 + 16 = 43'},
+      {q: '√81 + 5² = ?', opts: [30, 32, 34, 36], a: 34, ex: '√81 + 5² = 9 + 25 = 34'},
+      {q: '15% dari 200 = ?', opts: [20, 25, 30, 35], a: 30, ex: '15% dari 200 = 0.15 x 200 = 30'},
+      {q: 'Faktorisasi prima dari 36?', opts: ['2²x3²', '2x3³', '2³x3', '2²x3³'], a: '2²x3²', ex: 'Faktorisasi prima 36 = 2² x 3²'},
+      {q: 'Kelipatan Persekutuan Terkecil (KPK) dari 6 dan 8?', opts: [24, 32, 36, 48], a: 24, ex: 'KPK dari 6 dan 8 adalah 24'},
+      {q: 'Faktor Persekutuan Terbesar (FPB) dari 18 dan 24?', opts: [4, 6, 8, 12], a: 6, ex: 'FPB dari 18 dan 24 adalah 6'},
+      {q: 'Hasil dari 2³ x 3² = ?', opts: [64, 68, 70, 72], a: 72, ex: '2³ x 3² = 8 x 9 = 72'},
+      // Tambahan soal matematika hard
+      {q: '√169 = ?', opts: [11, 12, 13, 14], a: 13, ex: '√169 = 13'},
+      {q: '(15 ÷ 5) x (6 + 2) = ?', opts: [22, 24, 26, 28], a: 24, ex: '(15÷5)x(6+2)=3x8=24'},
+      {q: '8² - 12 = ?', opts: [50, 52, 54, 56], a: 52, ex: '8²-12=64-12=52'},
+      {q: '4³ + 3² = ?', opts: [65, 67, 69, 73], a: 73, ex: '4³ + 3² = 64 + 9 = 73'},
+      {q: '√100 + 6² = ?', opts: [44, 46, 48, 50], a: 46, ex: '√100 + 6² = 10 + 36 = 46'},
+      {q: '20% dari 250 = ?', opts: [45, 50, 55, 60], a: 50, ex: '20% dari 250 = 0.20 x 250 = 50'},
+      {q: 'Faktorisasi prima dari 48?', opts: ['2⁴x3', '2³x3²', '2²x3³', '2x3⁴'], a: '2⁴x3', ex: 'Faktorisasi prima 48 = 2⁴ x 3'},
+      {q: 'KPK dari 9 dan 12?', opts: [32, 34, 36, 38], a: 36, ex: 'KPK dari 9 dan 12 adalah 36'},
+      {q: 'FPB dari 24 dan 36?', opts: [10, 12, 14, 16], a: 12, ex: 'FPB dari 24 dan 36 adalah 12'},
+      {q: 'Hasil dari 3³ x 2² = ?', opts: [104, 106, 108, 110], a: 108, ex: '3³ x 2² = 27 x 4 = 108'},
+      {q: '√196 = ?', opts: [12, 13, 14, 15], a: 14, ex: '√196 = 14'},
+      {q: '(18 ÷ 6) x (5 + 3) = ?', opts: [22, 24, 26, 28], a: 24, ex: '(18÷6)x(5+3)=3x8=24'},
+      {q: '9² - 18 = ?', opts: [61, 63, 65, 67], a: 63, ex: '9²-18=81-18=63'},
+      {q: '5³ + 4² = ?', opts: [139, 141, 143, 145], a: 141, ex: '5³ + 4² = 125 + 16 = 141'},
+      {q: '√121 + 7² = ?', opts: [58, 60, 62, 64], a: 60, ex: '√121 + 7² = 11 + 49 = 60'}
+    ]
+  },
+  survival: {
+    easy: [
+      {q: 'Bendera Indonesia?', opts: ['Merah', 'Putih', 'Merah-Putih', 'Biru'], a: 'Merah-Putih', ex: 'Bendera Indonesia merah-putih'},
+      {q: '2 + 2 = ?', opts: [3, 4, 5, 6], a: 4, ex: '2 + 2 = 4'},
+      {q: 'Ibukota Jepang?', opts: ['Seoul', 'Beijing', 'Tokyo', 'Bangkok'], a: 'Tokyo', ex: 'Ibukota Jepang adalah Tokyo'},
+      {q: 'Warna daun?', opts: ['Merah', 'Biru', 'Hijau', 'Kuning'], a: 'Hijau', ex: 'Daun biasanya berwarna hijau'},
+      {q: 'Planet kita?', opts: ['Mars', 'Bumi', 'Jupiter', 'Venus'], a: 'Bumi', ex: 'Planet kita adalah Bumi'},
+      // Tambahan soal survival mudah
+      {q: 'Buah berwarna orange?', opts: ['Apel', 'Jeruk', 'Anggur', 'Pisang'], a: 'Jeruk', ex: 'Jeruk berwarna orange'},
+      {q: 'Hewan yang mengembik?', opts: ['Sapi', 'Kambing', 'Ayam', 'Anjing'], a: 'Kambing', a: 'Kambing', ex: 'Kambing mengeluarkan suara embek'},
+      {q: 'Alat untuk memotong kertas?', opts: ['Pensil', 'Gunting', 'Penghapus', 'Penggaris'], a: 'Gunting', ex: 'Gunting untuk memotong kertas'},
+      {q: 'Warna langit malam?', opts: ['Biru', 'Hitam', 'Merah', 'Hijau'], a: 'Hitam', ex: 'Langit malam berwarna hitam'},
+      {q: 'Ibu kota Inggris?', opts: ['Paris', 'London', 'Berlin', 'Madrid'], a: 'London', ex: 'Ibu kota Inggris adalah London'}
+    ],
+    medium: [
+      {q: '5 x 6 = ?', opts: [25, 30, 35, 40], a: 30, ex: '5 x 6 = 30'},
+      {q: 'Ibukota Prancis?', opts: ['London', 'Berlin', 'Paris', 'Roma'], a: 'Paris', ex: 'Ibukota Prancis adalah Paris'},
+      {q: 'Hewan tercepat di darat?', opts: ['Singa', 'Cheetah', 'Rusa', 'Kuda'], a: 'Cheetah', ex: 'Cheetah adalah hewan tercepat di darat'},
+      {q: 'Warna langit cerah?', opts: ['Merah', 'Biru', 'Hijau', 'Kuning'], a: 'Biru', ex: 'Langit cerah berwarna biru'},
+      {q: 'Planet terdekat dengan matahari?', opts: ['Venus', 'Mars', 'Merkurius', 'Bumi'], a: 'Merkurius', ex: 'Planet terdekat dengan matahari adalah Merkurius'},
+      // Tambahan soal survival medium
+      {q: '8 x 7 = ?', opts: [54, 56, 58, 60], a: 56, ex: '8 x 7 = 56'},
+      {q: 'Ibu kota Jerman?', opts: ['Munich', 'Hamburg', 'Berlin', 'Frankfurt'], a: 'Berlin', ex: 'Ibu kota Jerman adalah Berlin'},
+      {q: 'Hewan terbesar di darat?', opts: ['Gajah', 'Jerapah', 'Badak', 'Kuda Nil'], a: 'Gajah', ex: 'Gajah adalah hewan terbesar di darat'},
+      {q: 'Warna darah?', opts: ['Biru', 'Merah', 'Hijau', 'Kuning'], a: 'Merah', ex: 'Darah berwarna merah'},
+      {q: 'Satelit alami Bumi?', opts: ['Mars', 'Bulan', 'Venus', 'Matahari'], a: 'Bulan', ex: 'Bulan adalah satelit alami Bumi'}
+    ],
+    hard: [
+      {q: '12² = ?', opts: [144, 132, 124, 120], a: 144, ex: '12² = 144'},
+      {q: 'Ibukota Australia?', opts: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], a: 'Canberra', ex: 'Ibukota Australia adalah Canberra'},
+      {q: 'Penemu teori relativitas?', opts: ['Isaac Newton', 'Albert Einstein', 'Stephen Hawking', 'Galileo Galilei'], a: 'Albert Einstein', ex: 'Albert Einstein menemukan teori relativitas'},
+      {q: 'Unsur kimia O adalah?', opts: ['Emas', 'Oksigen', 'Perak', 'Besi'], a: 'Oksigen', ex: 'O adalah simbol untuk Oksigen'},
+      {q: 'Tahun manusia pertama mendarat di bulan?', opts: [1967, 1969, 1971, 1973], a: 1969, ex: 'Manusia pertama mendarat di bulan tahun 1969'},
+      // Tambahan soal survival hard
+      {q: '15² = ?', opts: [220, 225, 230, 235], a: 225, ex: '15² = 225'},
+      {q: 'Ibu kota Kanada?', opts: ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], a: 'Ottawa', ex: 'Ibu kota Kanada adalah Ottawa'},
+      {q: 'Penemu gravitasi?', opts: ['Albert Einstein', 'Isaac Newton', 'Galileo Galilei', 'Stephen Hawking'], a: 'Isaac Newton', ex: 'Isaac Newton menemukan teori gravitasi'},
+      {q: 'Unsur kimia H adalah?', opts: ['Hidrogen', 'Helium', 'Hafnium', 'Holmium'], a: 'Hidrogen', ex: 'H adalah simbol untuk Hidrogen'},
+      {q: 'Tahun Perang Dunia II berakhir?', opts: [1943, 1944, 1945, 1946], a: 1945, ex: 'Perang Dunia II berakhir tahun 1945'}
+    ]
+  },
+  // MODE BARU: NEGARA DUNIA
+  world: {
+    easy: [
+      {q: 'Ibu kota Amerika Serikat?', opts: ['New York', 'Washington D.C.', 'Los Angeles', 'Chicago'], a: 'Washington D.C.', ex: 'Ibu kota Amerika Serikat adalah Washington D.C.'},
+      {q: 'Ibu kota Jepang?', opts: ['Osaka', 'Kyoto', 'Tokyo', 'Hiroshima'], a: 'Tokyo', ex: 'Ibu kota Jepang adalah Tokyo'},
+      {q: 'Ibu kota Inggris?', opts: ['Manchester', 'Liverpool', 'London', 'Birmingham'], a: 'London', ex: 'Ibu kota Inggris adalah London'},
+      {q: 'Ibu kota Prancis?', opts: ['Lyon', 'Marseille', 'Paris', 'Nice'], a: 'Paris', ex: 'Ibu kota Prancis adalah Paris'},
+      {q: 'Ibu kota Jerman?', opts: ['Munich', 'Hamburg', 'Berlin', 'Frankfurt'], a: 'Berlin', ex: 'Ibu kota Jerman adalah Berlin'},
+      {q: 'Ibu kota Italia?', opts: ['Milan', 'Venice', 'Rome', 'Naples'], a: 'Rome', ex: 'Ibu kota Italia adalah Rome'},
+      {q: 'Ibu kota Australia?', opts: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], a: 'Canberra', ex: 'Ibu kota Australia adalah Canberra'},
+      {q: 'Ibu kota Kanada?', opts: ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], a: 'Ottawa', ex: 'Ibu kota Kanada adalah Ottawa'},
+      {q: 'Ibu kota Brasil?', opts: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'], a: 'Brasília', ex: 'Ibu kota Brasil adalah Brasília'},
+      {q: 'Ibu kota Rusia?', opts: ['St. Petersburg', 'Moscow', 'Kazan', 'Novosibirsk'], a: 'Moscow', ex: 'Ibu kota Rusia adalah Moscow'},
+      // Tambahan soal negara mudah
+      {q: 'Ibu kota Spanyol?', opts: ['Barcelona', 'Madrid', 'Valencia', 'Seville'], a: 'Madrid', ex: 'Ibu kota Spanyol adalah Madrid'},
+      {q: 'Ibu kota China?', opts: ['Shanghai', 'Beijing', 'Guangzhou', 'Shenzhen'], a: 'Beijing', ex: 'Ibu kota China adalah Beijing'},
+      {q: 'Ibu kota India?', opts: ['Mumbai', 'Delhi', 'Kolkata', 'Bangalore'], a: 'Delhi', ex: 'Ibu kota India adalah Delhi'},
+      {q: 'Ibu kota Korea Selatan?', opts: ['Busan', 'Seoul', 'Incheon', 'Daegu'], a: 'Seoul', ex: 'Ibu kota Korea Selatan adalah Seoul'},
+      {q: 'Ibu kota Meksiko?', opts: ['Guadalajara', 'Monterrey', 'Mexico City', 'Puebla'], a: 'Mexico City', ex: 'Ibu kota Meksiko adalah Mexico City'},
+      {q: 'Ibu kota Argentina?', opts: ['Córdoba', 'Rosario', 'Buenos Aires', 'Mendoza'], a: 'Buenos Aires', ex: 'Ibu kota Argentina adalah Buenos Aires'},
+      {q: 'Ibu kota Turki?', opts: ['Istanbul', 'Ankara', 'Izmir', 'Antalya'], a: 'Ankara', ex: 'Ibu kota Turki adalah Ankara'},
+      {q: 'Ibu kota Thailand?', opts: ['Chiang Mai', 'Bangkok', 'Phuket', 'Pattaya'], a: 'Bangkok', ex: 'Ibu kota Thailand adalah Bangkok'},
+      {q: 'Ibu kota Vietnam?', opts: ['Ho Chi Minh City', 'Hanoi', 'Da Nang', 'Hai Phong'], a: 'Hanoi', ex: 'Ibu kota Vietnam adalah Hanoi'},
+      {q: 'Ibu kota Mesir?', opts: ['Alexandria', 'Cairo', 'Giza', 'Luxor'], a: 'Cairo', ex: 'Ibu kota Mesir adalah Cairo'}
+    ],
+    medium: [
+      {q: 'Ibu kota Afrika Selatan?', opts: ['Cape Town', 'Pretoria', 'Johannesburg', 'Durban'], a: 'Pretoria', ex: 'Ibu kota Afrika Selatan adalah Pretoria'},
+      {q: 'Ibu kota Malaysia?', opts: ['Kuala Lumpur', 'Putrajaya', 'Penang', 'Johor Bahru'], a: 'Kuala Lumpur', ex: 'Ibu kota Malaysia adalah Kuala Lumpur'},
+      {q: 'Ibu kota Swiss?', opts: ['Zurich', 'Geneva', 'Bern', 'Basel'], a: 'Bern', ex: 'Ibu kota Swiss adalah Bern'},
+      {q: 'Ibu kota Belanda?', opts: ['Rotterdam', 'Amsterdam', 'The Hague', 'Utrecht'], a: 'Amsterdam', ex: 'Ibu kota Belanda adalah Amsterdam'},
+      {q: 'Ibu kota Swedia?', opts: ['Gothenburg', 'Stockholm', 'Malmö', 'Uppsala'], a: 'Stockholm', ex: 'Ibu kota Swedia adalah Stockholm'},
+      {q: 'Ibu kota Norwegia?', opts: ['Bergen', 'Oslo', 'Stavanger', 'Trondheim'], a: 'Oslo', ex: 'Ibu kota Norwegia adalah Oslo'},
+      {q: 'Ibu kota Finlandia?', opts: ['Espoo', 'Tampere', 'Helsinki', 'Vantaa'], a: 'Helsinki', ex: 'Ibu kota Finlandia adalah Helsinki'},
+      {q: 'Ibu kota Denmark?', opts: ['Aarhus', 'Copenhagen', 'Odense', 'Aalborg'], a: 'Copenhagen', ex: 'Ibu kota Denmark adalah Copenhagen'},
+      {q: 'Ibu kota Portugal?', opts: ['Porto', 'Lisbon', 'Faro', 'Coimbra'], a: 'Lisbon', ex: 'Ibu kota Portugal adalah Lisbon'},
+      {q: 'Ibu kota Yunani?', opts: ['Thessaloniki', 'Athens', 'Patras', 'Heraklion'], a: 'Athens', ex: 'Ibu kota Yunani adalah Athens'},
+      // Tambahan soal negara medium
+      {q: 'Ibu kota Polandia?', opts: ['Krakow', 'Warsaw', 'Gdansk', 'Wroclaw'], a: 'Warsaw', ex: 'Ibu kota Polandia adalah Warsaw'},
+      {q: 'Ibu kota Austria?', opts: ['Graz', 'Salzburg', 'Vienna', 'Innsbruck'], a: 'Vienna', ex: 'Ibu kota Austria adalah Vienna'},
+      {q: 'Ibu kota Belgia?', opts: ['Antwerp', 'Ghent', 'Brussels', 'Bruges'], a: 'Brussels', ex: 'Ibu kota Belgia adalah Brussels'},
+      {q: 'Ibu kota Irlandia?', opts: ['Cork', 'Galway', 'Dublin', 'Limerick'], a: 'Dublin', ex: 'Ibu kota Irlandia adalah Dublin'},
+      {q: 'Ibu kota Czech Republic?', opts: ['Brno', 'Prague', 'Ostrava', 'Plzen'], a: 'Prague', ex: 'Ibu kota Czech Republic adalah Prague'},
+      {q: 'Ibu kota Hungaria?', opts: ['Debrecen', 'Budapest', 'Szeged', 'Miskolc'], a: 'Budapest', ex: 'Ibu kota Hungaria adalah Budapest'},
+      {q: 'Ibu kota Romania?', opts: ['Timisoara', 'Bucharest', 'Cluj-Napoca', 'Iasi'], a: 'Bucharest', ex: 'Ibu kota Romania adalah Bucharest'},
+      {q: 'Ibu kota Ukraina?', opts: ['Kharkiv', 'Kyiv', 'Odessa', 'Lviv'], a: 'Kyiv', ex: 'Ibu kota Ukraina adalah Kyiv'},
+      {q: 'Ibu kota Israel?', opts: ['Tel Aviv', 'Jerusalem', 'Haifa', 'Beersheba'], a: 'Jerusalem', ex: 'Ibu kota Israel adalah Jerusalem'},
+      {q: 'Ibu kota Saudi Arabia?', opts: ['Jeddah', 'Riyadh', 'Mecca', 'Medina'], a: 'Riyadh', ex: 'Ibu kota Saudi Arabia adalah Riyadh'}
+    ],
+    hard: [
+      {q: 'Ibu kota Kazakhstan?', opts: ['Almaty', 'Nur-Sultan', 'Shymkent', 'Karaganda'], a: 'Nur-Sultan', ex: 'Ibu kota Kazakhstan adalah Nur-Sultan'},
+      {q: 'Ibu kota Uzbekistan?', opts: ['Samarkand', 'Tashkent', 'Bukhara', 'Khiva'], a: 'Tashkent', ex: 'Ibu kota Uzbekistan adalah Tashkent'},
+      {q: 'Ibu kota Azerbaijan?', opts: ['Ganja', 'Baku', 'Sumqayit', 'Mingachevir'], a: 'Baku', ex: 'Ibu kota Azerbaijan adalah Baku'},
+      {q: 'Ibu kota Georgia?', opts: ['Batumi', 'Tbilisi', 'Kutaisi', 'Rustavi'], a: 'Tbilisi', ex: 'Ibu kota Georgia adalah Tbilisi'},
+      {q: 'Ibu kota Armenia?', opts: ['Gyumri', 'Yerevan', 'Vanadzor', 'Hrazdan'], a: 'Yerevan', ex: 'Ibu kota Armenia adalah Yerevan'},
+      {q: 'Ibu kota Sri Lanka?', opts: ['Colombo', 'Sri Jayawardenepura Kotte', 'Kandy', 'Galle'], a: 'Sri Jayawardenepura Kotte', ex: 'Ibu kota Sri Lanka adalah Sri Jayawardenepura Kotte'},
+      {q: 'Ibu kota Bangladesh?', opts: ['Chittagong', 'Dhaka', 'Khulna', 'Rajshahi'], a: 'Dhaka', ex: 'Ibu kota Bangladesh adalah Dhaka'},
+      {q: 'Ibu kota Pakistan?', opts: ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi'], a: 'Islamabad', ex: 'Ibu kota Pakistan adalah Islamabad'},
+      {q: 'Ibu kota Nepal?', opts: ['Pokhara', 'Kathmandu', 'Lalitpur', 'Bharatpur'], a: 'Kathmandu', ex: 'Ibu kota Nepal adalah Kathmandu'},
+      {q: 'Ibu kota Bhutan?', opts: ['Thimphu', 'Phuntsholing', 'Punakha', 'Wangdue Phodrang'], a: 'Thimphu', ex: 'Ibu kota Bhutan adalah Thimphu'},
+      // Tambahan soal negara hard
+      {q: 'Ibu kota Mongolia?', opts: ['Erdenet', 'Ulaanbaatar', 'Darkhan', 'Khovd'], a: 'Ulaanbaatar', ex: 'Ibu kota Mongolia adalah Ulaanbaatar'},
+      {q: 'Ibu kota Myanmar?', opts: ['Yangon', 'Mandalay', 'Naypyidaw', 'Bago'], a: 'Naypyidaw', ex: 'Ibu kota Myanmar adalah Naypyidaw'},
+      {q: 'Ibu kota Laos?', opts: ['Savannakhet', 'Vientiane', 'Luang Prabang', 'Pakse'], a: 'Vientiane', ex: 'Ibu kota Laos adalah Vientiane'},
+      {q: 'Ibu kota Kamboja?', opts: ['Siem Reap', 'Phnom Penh', 'Battambang', 'Sihanoukville'], a: 'Phnom Penh', ex: 'Ibu kota Kamboja adalah Phnom Penh'},
+      {q: 'Ibu kota Filipina?', opts: ['Cebu', 'Manila', 'Davao', 'Quezon City'], a: 'Manila', ex: 'Ibu kota Filipina adalah Manila'},
+      {q: 'Ibu kota Brunei?', opts: ['Kuala Belait', 'Bandar Seri Begawan', 'Seria', 'Tutong'], a: 'Bandar Seri Begawan', ex: 'Ibu kota Brunei adalah Bandar Seri Begawan'},
+      {q: 'Ibu kota Timor Leste?', opts: ['Dili', 'Baucau', 'Maliana', 'Suai'], a: 'Dili', ex: 'Ibu kota Timor Leste adalah Dili'},
+      {q: 'Ibu kota Papua Nugini?', opts: ['Lae', 'Port Moresby', 'Madang', 'Mount Hagen'], a: 'Port Moresby', ex: 'Ibu kota Papua Nugini adalah Port Moresby'},
+      {q: 'Ibu kota Fiji?', opts: ['Lautoka', 'Suva', 'Nadi', 'Labasa'], a: 'Suva', ex: 'Ibu kota Fiji adalah Suva'},
+      {q: 'Ibu kota Selandia Baru?', opts: ['Auckland', 'Wellington', 'Christchurch', 'Hamilton'], a: 'Wellington', ex: 'Ibu kota Selandia Baru adalah Wellington'}
+    ]
+  }
+};
+
+// ==== GAME STATE ====
+let currentQuestions = [], currentIndex = 0, score = 0, timerInterval = null, timeLeft = 0, totalQuestions = 0;
+
+// Update info mode saat pilihan berubah
+document.getElementById('modeSelect').addEventListener('change', updateModeInfo);
+document.getElementById('levelSelect').addEventListener('change', updateModeInfo);
+
+function updateModeInfo() {
+  const mode = document.getElementById('modeSelect').value;
+  const level = document.getElementById('levelSelect').value;
+  let info = '';
+  
+  if (mode === 'math') {
+    if (level === 'easy') info = 'Mudah: 10 soal, 60 detik';
+    else if (level === 'medium') info = 'Sedang: 15 soal, 90 detik';
+    else info = 'Sulit: 20 soal, 120 detik';
+  } else {
+    if (level === 'easy') info = 'Mudah: 10 soal, 60 detik';
+    else if (level === 'medium') info = 'Sedang: 15 soal, 75 detik';
+    else info = 'Sulit: 20 soal, 90 detik';
+  }
+  
+  document.getElementById('modeInfo').innerText = info;
+}
+
+function startGame() {
+  const mode = document.getElementById('modeSelect').value;
+  const level = document.getElementById('levelSelect').value;
+  
+  // Pastikan mode yang dipilih tersedia
+  if (!questionBank[mode] || !questionBank[mode][level]) {
+    alert('Mode atau level yang dipilih tidak tersedia!');
+    return;
+  }
+  
+  // Tentukan jumlah soal berdasarkan level
+  if (level === 'easy') totalQuestions = 10;
+  else if (level === 'medium') totalQuestions = 15;
+  else totalQuestions = 20;
+  
+  currentQuestions = shuffle(questionBank[mode][level]).slice(0, totalQuestions);
+  currentIndex = 0;
+  score = 0;
+
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('gameArea').classList.remove('hidden');
+  
+  // SET TIMER SESUAI PERMINTAAN
+  if (mode === 'math') {
+    if (level === 'easy') timeLeft = 60;
+    else if (level === 'medium') timeLeft = 90;
+    else timeLeft = 120;
+  } else {
+    if (level === 'easy') timeLeft = 60;
+    else if (level === 'medium') timeLeft = 75;
+    else timeLeft = 90;
+  }
+  
+  document.getElementById('timer').innerText = '⏱ ' + timeLeft + ' detik';
+  document.getElementById('scoreDisplay').innerText = 'Skor: ' + score;
+  document.getElementById('questionCount').innerText = 'Soal: 1/' + totalQuestions;
+  document.getElementById('progress').style.width = '0%';
+  
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').innerText = '⏱ ' + timeLeft + ' detik';
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      endGame();
+    }
+  }, 1000);
+
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (currentIndex >= currentQuestions.length) {
+    endGame();
+    return;
+  }
+  
+  const q = currentQuestions[currentIndex];
+  document.getElementById('qText').innerText = q.q;
+  const optsDiv = document.getElementById('opts');
+  optsDiv.innerHTML = '';
+  
+  // Update progress bar
+  const progress = ((currentIndex) / totalQuestions) * 100;
+  document.getElementById('progress').style.width = progress + '%';
+  
+  // Update question count
+  document.getElementById('questionCount').innerText = 'Soal: ' + (currentIndex + 1) + '/' + totalQuestions;
+  
+  // Reset explanation
+  document.getElementById('explain').innerText = '';
+  document.getElementById('explain').className = '';
+  
+  // Create options with animation delay
+  shuffle(q.opts).forEach((opt, index) => {
+    const b = document.createElement('div');
+    b.className = 'opt';
+    b.innerText = opt;
+    b.style.animationDelay = (index * 0.1) + 's';
+    b.onclick = () => checkAnswer(opt, q);
+    optsDiv.appendChild(b);
+  });
+}
+
+function checkAnswer(selected, q) {
+  const opts = document.querySelectorAll('.opt');
+  let isCorrect = false;
+  
+  // Highlight correct and wrong answers
+  opts.forEach(opt => {
+    if (opt.innerText == q.a) {
+      opt.classList.add('correct');
+    }
+    if (opt.innerText == selected && selected != q.a) {
+      opt.classList.add('wrong');
+    }
+    opt.style.pointerEvents = 'none'; // Disable further clicks
+  });
+  
+  // Update score and explanation
+  if (selected == q.a) {
+    score++;
+    isCorrect = true;
+    document.getElementById('scoreDisplay').innerText = 'Skor: ' + score;
+    document.getElementById('explain').innerText = 'Benar! ' + q.ex;
+    document.getElementById('explain').style.background = 'rgba(16, 185, 129, 0.2)';
+  } else {
+    document.getElementById('explain').innerText = 'Salah. ' + q.ex;
+    document.getElementById('explain').style.background = 'rgba(239, 68, 68, 0.2)';
+  }
+  
+  // Move to next question after a delay
+  currentIndex++;
+  setTimeout(loadQuestion, 1500);
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById('gameArea').classList.add('hidden');
+  document.getElementById('gameOver').classList.remove('hidden');
+  document.getElementById('scoreFinal').innerText = 'Skor Anda: ' + score + '/' + totalQuestions;
+}
+
+function restartGame() {
+  document.getElementById('gameOver').classList.add('hidden');
+  document.getElementById('intro').classList.remove('hidden');
+}
+
+function shuffle(a) {
+  return a.slice().sort(() => Math.random() - 0.5);
+}
+
+// Initialize mode info
+updateModeInfo();
+</script>
+
+</body>
+</html>
